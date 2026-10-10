@@ -115,6 +115,7 @@ class InputDict(ModelDict, total=False):
     minimize: bool
     stop_at_error: bool
     test: bool
+    prior_only: bool
     timing: bool
     packages_path: str | None
     output: str | None

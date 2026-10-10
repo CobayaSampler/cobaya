@@ -255,13 +255,24 @@ class Model(HasLogger):
         post=False,
         skip_unused_theories=False,
         dropped_theory_params: Iterable[str] | None = None,
+        prior_only=False,
     ):
         """
         Creates an instance of :class:`model.Model`.
 
         It is recommended to use the simpler function :func:`~model.get_model` instead.
+
+        If ``prior_only=True``, theories and likelihoods are computed as usual, but finite
+        log-likelihoods are returned as zero, so that the posterior equals the prior
+        (points where any likelihood is not finite are still rejected).
         """
         self.set_logger()
+        self.prior_only = prior_only
+        if prior_only:
+            self.mpi_info(
+                "Prior-only mode: likelihoods are computed but do not contribute to "
+                "the posterior."
+            )
         self._updated_info: InputDict = {
             "params": deepcopy_where_possible(info_params),
             "likelihood": deepcopy_where_possible(info_likelihood),
@@ -463,6 +474,8 @@ class Model(HasLogger):
                         component,
                         component.current_logp,
                     ) from type_excpt
+        if self.prior_only:
+            loglikes[np.isfinite(loglikes)] = 0
         if make_finite:
             loglikes = np.nan_to_num(loglikes)
         return_likes = dict(zip(self.likelihood, loglikes)) if as_dict else loglikes
@@ -513,6 +526,8 @@ class Model(HasLogger):
         it is returned by ``list([your_model].likelihood)``, and ``derived_params``
         are the values of the derived parameters in the order given by
         ``list([your_model].parameterization.derived_params())``.
+
+        In prior-only mode, finite log-likelihoods are returned as zero.
 
         To return just the list of log-likelihood values, make ``return_derived=False``
         (default: True).
@@ -606,6 +621,9 @@ class Model(HasLogger):
 
         Only computes the log-likelihood and the derived parameters if the prior is
         non-null (otherwise the fields ``loglikes`` and ``derived`` are empty lists).
+
+        In prior-only mode, finite log-likelihoods are returned as zero, so that
+        ``logpost`` equals the log-prior wherever all likelihoods are finite.
 
         To ignore the derived parameters, make ``return_derived=False`` (default: True).
 
@@ -1607,6 +1625,7 @@ def get_model(
     stop_at_error: bool | None = None,
     packages_path: str | None = None,
     override: InputDict | None = None,
+    prior_only: bool | None = None,
 ) -> Model:
     """
     Creates a :class:`model.Model`, from Cobaya's input (either as a dictionary, yaml file
@@ -1620,6 +1639,7 @@ def get_model(
     :param stop_at_error: stop if an error is raised
     :param override: option dictionary to merge into the input one, overriding settings
        (but with lower precedence than the explicit keyword arguments)
+    :param prior_only: compute all likelihoods, but sample only the prior
     :return: a :class:`model.Model` instance.
 
     """
@@ -1627,6 +1647,7 @@ def get_model(
         packages_path_input: packages_path,
         "debug": debug,
         "stop_at_error": stop_at_error,
+        "prior_only": prior_only,
     }
     info = load_info_overrides(info_or_yaml_or_file, override or {}, **flags)
     logger_setup(info.get("debug"))
@@ -1641,6 +1662,7 @@ def get_model(
             "packages_path",
             "timing",
             "stop_at_error",
+            "prior_only",
             "auto_params",
             "debug",
         }:
@@ -1665,4 +1687,5 @@ def get_model(
         packages_path=info.get("packages_path"),
         timing=updated_info.get("timing"),
         stop_at_error=info.get("stop_at_error", False),
+        prior_only=info.get("prior_only", False),
     )

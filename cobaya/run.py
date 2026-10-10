@@ -40,6 +40,7 @@ def run(
     test: bool | None = None,
     override: InputDict | None = None,
     allow_changes: bool = False,
+    prior_only: bool | None = None,
 ) -> tuple[InputDict, Sampler | PostResult]:
     """
     Run from an input dictionary, file name or yaml string, with optional arguments
@@ -58,6 +59,7 @@ def run(
     :param override: option dictionary to merge into the input one, overriding settings
        (but with lower precedence than the explicit keyword arguments)
     :param allow_changes: if true, allow input option changes when resuming or minimizing
+    :param prior_only: compute all likelihoods, but sample only the prior
     :return: (updated_info, sampler) tuple of options dictionary and Sampler instance,
               or (updated_info, post_results) if using "post" post-processing
     """
@@ -75,6 +77,7 @@ def run(
             "force": force,
             "minimize": minimize,
             "test": test,
+            "prior_only": prior_only,
         }
         info: InputDict = load_info_overrides(
             info_or_yaml_or_file, override or {}, **flags
@@ -154,6 +157,7 @@ def run(
                 timing=updated_info.get("timing"),
                 allow_renames=False,
                 stop_at_error=info.get("stop_at_error", False),
+                prior_only=info.get("prior_only", False),
             ) as model:
                 # Re-dump the updated info, now containing parameter routes and version
                 updated_info = recursive_update(updated_info, model.info())
@@ -249,6 +253,11 @@ def run_script(args=None):
         "--allow-changes",
         help="Allow changing input parameters when resuming "
         "or minimizing, skipping consistency checks",
+        **trueNone_kwargs,
+    )
+    parser.add_argument(
+        "--prior-only",
+        help="Compute all likelihoods, but sample only the prior.",
         **trueNone_kwargs,
     )
     parser.add_argument("--version", action="version", version=get_version())
