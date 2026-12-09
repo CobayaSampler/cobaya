@@ -28,6 +28,7 @@ Table of contents
    sampler_evaluate
    sampler_mcmc
    sampler_polychord
+   sampler_nautilus
    sampler_minimize
    post
 

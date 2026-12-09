@@ -138,6 +138,7 @@ jobs:
         shell: bash -el {0}
         run: |
           coverage run --parallel-mode -m cobaya.install polychord --debug
+          coverage run --parallel-mode -m cobaya.install nautilus --debug
           coverage run --parallel-mode -m pytest tests/ -n auto -k "not cosmo" --skip-not-installed --no-flaky-report
 
       - name: Run cobaya cosmo install
