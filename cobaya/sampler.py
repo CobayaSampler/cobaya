@@ -9,7 +9,8 @@ cobaya includes by default a
 (a direct translation from `CosmoMC <https://cosmologist.info/cosmomc/>`_) and a dummy
 :doc:`evaluate <sampler_evaluate>` sampler that simply evaluates the posterior at a given
 (or sampled) reference point. It also includes an interface to the
-:doc:`PolyChord sampler <sampler_polychord>` (needs to be installed separately).
+:doc:`PolyChord sampler <sampler_polychord>` (needs to be installed separately) and to
+the :doc:`nautilus sampler <sampler_nautilus>` (installable from PyPI).
 
 The sampler to use is specified by a `sampler` block in the input file, whose only member
 is the sampler used, containing some options, if necessary.

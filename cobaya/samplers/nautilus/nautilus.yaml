@@ -1,0 +1,59 @@
+# Default arguments for the nautilus sampler
+
+# Path to a manual nautilus installation folder, if not installed with pip
+# (e.g. with cobaya-install), or 'global' to force global-scope import
+path:  # use only if installed manually!
+# Sampler construction options (fixed when resuming)
+# -------------------------------------------------
+# Number of live points
+n_live: 2000
+# Maximum number of additions to the live set before a new bound is created
+# (default: n_live)
+n_update:
+# Factor by which the outer ellipsoidal bounds are enlarged along each dimension
+enlarge_per_dim: 1.1
+# Minimum number of points per ellipsoid (default: dimension + 50)
+n_points_min:
+# Threshold for splitting the multi-ellipsoidal bound
+split_threshold: 100
+# Number of neural networks in the likelihood emulator
+n_networks: 4
+# Non-default keyword arguments for scikit-learn's MLPRegressor
+neural_network_kwargs: {}
+# Number of likelihood evaluations per batch. Should be a multiple of the number of
+# MPI processes (default: smallest such multiple that is at least 100)
+n_batch:
+# Maximum number of likelihood evaluations before a new bound is created
+# (default: 10 times n_live)
+n_like_new_bound:
+# Seeding runs
+seed:  # positive integer
+# Stopping criteria (may be changed when resuming)
+# ------------------------------------------------
+# Maximum fraction of the evidence in the live set at the end of the exploration
+f_live: 0.01
+# Minimum number of points in each shell
+n_shell: 1
+# Minimum effective sample size of the posterior
+n_eff: 10000
+# Maximum total number of likelihood evaluations, including previous runs
+n_like_max: .inf
+# Discard the points of the exploration stage for an unbiased posterior and evidence
+discard_exploration: False
+# Stop starting new likelihood evaluations after this many seconds (this call only)
+timeout: .inf
+# MPI parallelization (may be changed when resuming)
+# --------------------------------------------------
+# Send the points of each batch to the processes one at a time, the next one as soon as
+# a process is free, instead of splitting each batch evenly. The main process only
+# dispatches, so run one more MPI process than the number of evaluating processes
+load_balance: False
+# Also train the neural networks of each new bound and draw points from the bounds on the
+# evaluating processes, split into n_networks jobs (needs load_balance)
+parallel_bounds: False
+# Progress
+# --------
+# Minimum interval in seconds between progress reports (log and .progress file)
+progress_every: 60
+# Print nautilus' own status table to stdout
+verbose: False
