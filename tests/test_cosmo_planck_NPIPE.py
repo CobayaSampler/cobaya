@@ -27,24 +27,27 @@ cosmo_params = {
     "tau": 0.05,
 }
 
+# Close to the best fit for the cosmology above: the chi2 of a bad fit would be very sensitive
+# to small changes in the theory spectra
 nuisance_params = {
-    "A_planck": 0.99818025,  # calPlanck
-    "amp_143": 10.35947284,
-    "amp_217": 18.67072461,
-    "amp_143x217": 7.54932654,
-    "n_143": 0.83715482,
-    "n_217": 0.94987418,
-    "n_143x217": 1.23385364,
-    "calTE": 0.98781552,
-    "calEE": 1.013345,
+    "A_planck": 1.0056,  # calPlanck
+    "amp_143": 16.96,
+    "amp_217": 10.78,
+    "amp_143x217": 7.65,
+    "n_143": 1.08,
+    "n_217": 1.70,
+    "n_143x217": 1.96,
+    "calTE": 0.9951,
+    "calEE": 0.9955,
 }
 
+# CAMB versions 2.0.0 to 2.0.6 give 10599.4 to 10600.0 for CamSpec (differences of C_l below 1e-3)
 chi2_planck_NPIPE = {
-    "planck_2018_lowl.TT": 24.81,
-    "planck_2018_lowl.EE": 395.72,
-    "planck_NPIPE_highl_CamSpec.TTTEEE": 11337.34,
-    "planckpr4lensing": 13.66,
-    "tolerance": 0.10,
+    "planck_2018_lowl.TT": 23.59,
+    "planck_2018_lowl.EE": 395.70,
+    "planck_NPIPE_highl_CamSpec.TTTEEE": 10599.70,
+    "planckpr4lensing": 9.30,
+    "tolerance": 0.40,
 }
 
 # Fixing some precision and modelling parameters to guarantee test is future-proof.

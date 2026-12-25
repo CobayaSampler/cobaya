@@ -18,6 +18,10 @@ lss_tests_precision = deepcopy(cmb_lss_precision)
 lss_tests_precision["camb"].update(planck_2018_precision["camb"])
 lss_tests_precision["classy"].update(planck_2018_precision["classy"])
 
+# Numerical errors with default accuracy are about 1e-4, so allow for differences between
+# CAMB versions of this size
+camb_rtol = 1e-4
+
 # Best fit Planck 2015 as test point
 params_lowTEB_highTTTEEE = {
     # Sampled
@@ -121,14 +125,14 @@ def _test_cosmo_sigma8_fsigma8(theo, packages_path, skip_not_installed):
     assert np.allclose(
         model.theory[theo].get_sigma8_z(redshifts),
         sigma8_values,
-        rtol=1e-5 if theo.lower() == "camb" else 5e-4,
+        rtol=camb_rtol if theo.lower() == "camb" else 5e-4,
     )
     # NB: classy tolerance quite high for fsigma8!
     # (see also test of bao.sdss_dr16_baoplus_qso)
     assert np.allclose(
         model.theory[theo].get_fsigma8(redshifts),
         fsigma8_values,
-        rtol=1e-5 if theo.lower() == "camb" else 1e-2,
+        rtol=camb_rtol if theo.lower() == "camb" else 1e-2,
     )
 
 
@@ -291,7 +295,7 @@ def _test_cosmo_sigma_R(theo, packages_path, skip_not_installed):
         assert np.allclose(
             sigma_R_out,
             np.array(sigma_R_values[pair]),
-            rtol=1e-5 if theo.lower() == "camb" else 2e-3,
+            rtol=camb_rtol if theo.lower() == "camb" else 2e-3,
         )
 
 
@@ -322,17 +326,17 @@ def _test_cosmo_omega(theo, packages_path, skip_not_installed):
     assert np.allclose(
         model.theory[theo].get_Omega_b(redshifts),
         Omega_b_values,
-        rtol=1e-5 if theo.lower() == "camb" else 5e-4,
+        rtol=camb_rtol if theo.lower() == "camb" else 5e-4,
     )
     assert np.allclose(
         model.theory[theo].get_Omega_cdm(redshifts),
         Omega_cdm_values,
-        rtol=1e-5 if theo.lower() == "camb" else 5e-4,
+        rtol=camb_rtol if theo.lower() == "camb" else 5e-4,
     )
     assert np.allclose(
         model.theory[theo].get_Omega_nu_massive(redshifts),
         Omega_nu_massive_values,
-        rtol=2e-5 if theo.lower() == "camb" else 2e-3,
+        rtol=camb_rtol if theo.lower() == "camb" else 2e-3,
     )
 
 
@@ -409,7 +413,7 @@ def _test_cosmo_weyl_pkz(theo, packages_path, skip_not_installed):
     assert np.allclose(
         np.array(Pkz_values),
         interp.logP(zs, ks),
-        rtol=1e-5 if theo.lower() == "camb" else 5e-4,
+        rtol=camb_rtol if theo.lower() == "camb" else 5e-4,
     )
 
 
