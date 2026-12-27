@@ -41,7 +41,7 @@ nuisance_params = {
     "calEE": 0.9955,
 }
 
-# CAMB versions 2.0.0 to 2.0.6 give 10599.4 to 10600.0 for CamSpec (differences of C_l below 1e-3)
+# CAMB versions 2.0.0 to 2.1.0 give 10599.4 to 10600.0 for CamSpec (differences of C_l below 1e-3)
 chi2_planck_NPIPE = {
     "planck_2018_lowl.TT": 23.59,
     "planck_2018_lowl.EE": 395.70,
