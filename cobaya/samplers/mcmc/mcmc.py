@@ -925,7 +925,7 @@ class MCMC(CovmatSampler):
                         [
                             [
                                 mcsamples.confidence(
-                                    i, limfrac=self.Rminus1_cl_level / 2.0, upper=which
+                                    i, limfrac=(1.0 - self.Rminus1_cl_level) / 2.0, upper=which
                                 )
                                 for i in range(self.model.prior.d())
                             ]
@@ -960,7 +960,7 @@ class MCMC(CovmatSampler):
                                 [
                                     mcs.confidence(
                                         i,
-                                        limfrac=self.Rminus1_cl_level / 2.0,
+                                        limfrac=(1.0 - self.Rminus1_cl_level) / 2.0,
                                         upper=which,
                                     )
                                     for i in range(self.model.prior.d())
