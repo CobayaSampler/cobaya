@@ -16,12 +16,14 @@ except (ImportError, SystemError):
     random_SO_N = special_ortho_group.rvs
 
 else:
-    import warnings
+    logging.getLogger("numba").setLevel(logging.ERROR)
 
     def random_SO_N(dim, *, random_state=None):
         """
         Draw random samples from SO(N).
-        Equivalent to scipy function but about 10x faster
+        Same distribution as the scipy function, but several times faster for the
+        dimensions typically used here. For a given random state the result is the same as
+        for scipy < 1.16 (later versions use a different algorithm).
         Parameters
         ----------
         dim : integer
@@ -32,33 +34,58 @@ else:
         rvs : Random size N-dimensional matrices, dimension (dim, dim)
 
         """
-        dim = np.int64(dim)
-        H = np.eye(dim)
+        if random_state is None:
+            random_state = np.random.default_rng()
+        dim = int(dim)  # avoid overflow in the size for small numpy integer types
         xx = random_state.standard_normal(size=(dim + 2) * (dim - 1) // 2)
-        _rvs(dim, xx, H)
+        return _rvs(dim, xx)
+
+    @numba.njit("float64[:,::1](int64,float64[::1])", fastmath=True)
+    def _rvs(dim, xx):
+        # H = D P_0 P_1 ... P_{dim-2}, where D is a diagonal matrix of signs and the
+        # Householder reflection P_n = I - x_n x_n^T only acts on indices >= n.
+        # Accumulating from the last reflection backwards, step n only changes H[n:, n:],
+        # whose first row and column are those of the identity before the step.
+        H = np.empty((dim, dim))
+        D = np.empty(dim)
+        work = np.empty(dim)
+        H[dim - 1, dim - 1] = 1.0
+        det = 1.0
+        ix = xx.size
+        for n in range(dim - 2, -1, -1):
+            m = dim - n - 1
+            ix -= m + 1
+            x0 = xx[ix]
+            x = xx[ix + 1 : ix + 1 + m]
+            tail2 = 0.0
+            for i in range(m):
+                tail2 += x[i] ** 2
+            D[n] = 1.0 if x0 >= 0 else -1.0
+            det *= -D[n]
+            x0 += D[n] * np.sqrt(x0**2 + tail2)
+            norm = np.sqrt(2 / (x0**2 + tail2))
+            x0 *= norm
+            # w = x^T H[n+1:, n+1:], looping by rows so memory access is contiguous
+            w = work[:m]
+            w[:] = 0.0
+            for i in range(m):
+                x[i] *= norm
+                row = H[n + 1 + i, n + 1 :]
+                for j in range(m):
+                    w[j] += x[i] * row[j]
+            H[n, n] = 1 - x0**2
+            for j in range(m):
+                H[n, n + 1 + j] = -x0 * w[j]
+            for i in range(m):
+                H[n + 1 + i, n] = -x[i] * x0
+                row = H[n + 1 + i, n + 1 :]
+                for j in range(m):
+                    row[j] -= x[i] * w[j]
+        D[dim - 1] = det
+        for i in range(dim):
+            for j in range(dim):
+                H[i, j] *= D[i]
         return H
-
-    logging.getLogger("numba").setLevel(logging.ERROR)
-    with warnings.catch_warnings():
-        warnings.filterwarnings("ignore")
-
-        @numba.njit("void(int64,float64[::1],float64[:,::1])")
-        def _rvs(dim, xx, H):
-            D = np.empty((dim,))
-            ix = 0
-            for n in range(dim - 1):
-                x = xx[ix : ix + dim - n]
-                ix += dim - n
-                norm2 = np.dot(x, x)
-                x0 = x[0].item()
-                D[n] = np.sign(x[0]) if x[0] != 0 else 1
-                x[0] += D[n] * np.sqrt(norm2)
-                x /= np.sqrt((norm2 - x0**2 + x[0] ** 2) / 2.0)
-                # Householder transformation
-                tmp = np.dot(H[:, n:], x)
-                H[:, n:] -= np.outer(tmp, x)
-            D[-1] = (-1) ** (dim - 1) * D[:-1].prod()
-            H[:, :] = (D * H.T).T
 
 
 def chi_squared(c_inv, delta):
